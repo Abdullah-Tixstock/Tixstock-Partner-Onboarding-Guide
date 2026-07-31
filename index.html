@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tixstock Partner Integration Guide</title>
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{
+  --purple:#340065; --purple2:#5A1F9E; --dark:#0D001A; --white:#fff;
+  --lav:#F5F0FF; --lav2:#EDE4FB; --lavtext:#C8A8E8;
+  --mid:#4A4060; --dktext:#2D2040; --cardborder:#EAE2F5; --grey:#8A8398;
+  --bg:#F7F4FC; --green:#3DBE29;
+  --g-txt:#0a7a2f; --a-txt:#B76A00; --r-txt:#C0122B;
+  --g-bg:#E6FAEA; --a-bg:#FFF3DF; --r-bg:#FDE7EA;
+  --hero:linear-gradient(135deg,#3A0A73 0%,#1A0038 60%,#12002B 100%);
+  --shadow:0 10px 40px -12px rgba(52,0,101,.18);
+  --shadow-sm:0 2px 10px rgba(52,0,101,.06);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--dktext);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--purple);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+.hide{display:none!important}
+
+/* scroll progress */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:200;background:linear-gradient(90deg,var(--green),var(--purple2));transition:width .1s linear}
+
+/* header */
+header.site{background:rgba(255,255,255,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--cardborder);position:sticky;top:0;z-index:100}
+header.site .wrap{display:flex;align-items:center;gap:18px;padding:12px 28px}
+header.site img{height:30px;width:auto}
+.hbadge{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;font-size:11px;font-weight:600;padding:6px 13px;border-radius:20px;white-space:nowrap;letter-spacing:.3px;box-shadow:var(--shadow-sm)}
+.search-box{flex:1;max-width:460px;position:relative;margin-left:auto}
+.search-box input{width:100%;padding:10px 16px 10px 40px;border:1px solid var(--cardborder);border-radius:24px;font-family:inherit;font-size:14px;outline:none;background:#fff;transition:.2s}
+.search-box input:focus{border-color:var(--purple2);box-shadow:0 0 0 4px rgba(90,31,158,.12)}
+.search-box svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;fill:var(--grey)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:var(--hero);color:#fff;padding:64px 0 120px}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(70px);opacity:.5}
+.hero::before{width:420px;height:420px;background:#7B2FD6;top:-140px;right:-80px}
+.hero::after{width:340px;height:340px;background:#3DBE29;bottom:-160px;left:-100px;opacity:.28}
+.hero .wrap{position:relative;z-index:2}
+.hero img{height:38px;margin-bottom:26px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.25))}
+.hero h1{font-size:44px;font-weight:800;margin:0 0 14px;color:#fff;line-height:1.1;letter-spacing:-1px}
+.hero p{font-size:18px;color:#D9C9F2;margin:0 0 26px;max-width:660px;line-height:1.55}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+.hero .meta span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);color:#fff;font-size:12.5px;font-weight:500;padding:7px 15px;border-radius:20px;backdrop-filter:blur(6px)}
+
+/* quick-links launchpad */
+.ql-wrap{margin-top:-84px;position:relative;z-index:5;padding-bottom:8px}
+.ql-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.ql-card{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--cardborder);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow);transition:.18s;cursor:pointer}
+.ql-card:hover{transform:translateY(-4px);border-color:var(--purple2);box-shadow:0 16px 40px -14px rgba(52,0,101,.34);text-decoration:none}
+.ql-ic{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--lav),var(--lav2));display:flex;align-items:center;justify-content:center;color:var(--purple2)}
+.ql-ic svg{width:22px;height:22px}
+.ql-card h4{margin:0;font-size:15px;font-weight:700;color:var(--dark)}
+.ql-card p{margin:0;font-size:12.5px;color:var(--mid);line-height:1.45}
+.ql-card .go{margin-top:2px;font-size:12px;font-weight:600;color:var(--purple2);display:flex;align-items:center;gap:5px}
+
+/* layout */
+.layout{display:flex;gap:36px;align-items:flex-start;margin-top:40px}
+nav.toc{position:sticky;top:78px;width:224px;flex:none;font-size:13.5px;background:#fff;border:1px solid var(--cardborder);border-radius:var(--radius);padding:12px 10px;box-shadow:var(--shadow-sm);max-height:calc(100vh - 100px);overflow:auto}
+nav.toc a{display:flex;align-items:center;gap:9px;padding:7px 10px;color:var(--mid);border-radius:9px;transition:.15s}
+nav.toc a svg{width:15px;height:15px;flex:none;opacity:.7}
+nav.toc a:hover{background:var(--lav);color:var(--purple);text-decoration:none}
+nav.toc a.active{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;font-weight:600;box-shadow:var(--shadow-sm)}
+nav.toc a.active svg{opacity:1}
+nav.toc .grp{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--grey);margin:14px 0 4px;padding-left:10px}
+nav.toc .grp:first-child{margin-top:2px}
+main{flex:1;min-width:0;padding-bottom:70px}
+
+/* sections */
+section{margin-bottom:34px;scroll-margin-top:78px}
+.sechead{display:flex;align-items:center;gap:13px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;padding:16px 22px;border-radius:var(--radius) var(--radius) 0 0;font-size:18px;font-weight:700;letter-spacing:-.2px}
+.sec-ic{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex:none}
+.sec-ic svg{width:19px;height:19px;stroke:#fff}
+.secbody{background:#fff;border:1px solid var(--cardborder);border-top:none;border-radius:0 0 var(--radius) var(--radius);padding:26px 28px;box-shadow:var(--shadow-sm)}
+h3{font-size:16.5px;font-weight:700;color:var(--dark);margin:26px 0 10px;padding-left:12px;border-left:3px solid var(--purple2)}
+h3:first-child{margin-top:0}
+h4{font-size:14px;font-weight:700;color:var(--purple2);margin:18px 0 6px}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 13px;padding-left:22px}
+li{margin:5px 0}
+.lead{color:var(--mid);font-size:15.5px;line-height:1.6}
+
+/* callouts */
+.callout{background:var(--lav);border:1px solid var(--cardborder);border-left:4px solid var(--purple2);border-radius:12px;padding:15px 18px;margin:16px 0}
+.callout.tip{border-left-color:var(--green);background:var(--g-bg)}
+.callout.warn{border-left-color:var(--a-txt);background:var(--a-bg)}
+.callout b{color:var(--purple)}
+.callout .lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--purple2);display:block;margin-bottom:4px}
+.callout.tip .lbl{color:var(--g-txt)}
+.callout.warn .lbl{color:var(--a-txt)}
+
+/* journey steps */
+.journey{margin:10px 0}
+.step{position:relative;padding:0 0 22px 48px;border-left:2px solid var(--lav2);margin-left:16px}
+.step:last-child{border-left-color:transparent;padding-bottom:0}
+.step::before{counter-increment:step;content:counter(step);position:absolute;left:-16px;top:-2px;width:32px;height:32px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;box-shadow:0 4px 12px -3px rgba(52,0,101,.5)}
+.journey{counter-reset:step}
+.step h4{margin:0 0 4px;color:var(--dark);font-size:15px}
+.step p{margin:0;font-size:14px;color:var(--mid)}
+
+/* tables */
+.secbody table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;margin:14px 0;border:1px solid var(--cardborder);border-radius:12px;overflow:hidden}
+th{background:var(--dark);color:#fff;padding:11px 14px;text-align:left;font-weight:600;font-size:12.5px}
+td{padding:10px 14px;border-top:1px solid var(--cardborder);vertical-align:top}
+tbody tr:nth-child(even){background:var(--lav)}
+tbody tr:hover{background:var(--lav2)}
+td code,p code,li code{background:#F0E9FB;color:var(--purple2);padding:1.5px 6px;border-radius:5px;font-family:'Courier New',monospace;font-size:12.5px;font-weight:600}
+
+/* endpoint cards */
+.ep{border:1px solid var(--cardborder);border-radius:12px;margin:12px 0;overflow:hidden;transition:.15s;box-shadow:var(--shadow-sm)}
+.ep:hover{border-color:var(--purple2)}
+.ep summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:12px;background:#fff;user-select:none}
+.ep summary::-webkit-details-marker{display:none}
+.ep summary:hover{background:var(--lav)}
+.ep[open] summary{background:var(--lav);border-bottom:1px solid var(--cardborder)}
+.verb{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:6px;color:#fff;letter-spacing:.5px;flex:none;min-width:54px;text-align:center}
+.verb.get{background:#1a7f37}.verb.post{background:#8250df}.verb.hook{background:var(--purple)}
+.ep .path{font-family:'Courier New',monospace;font-weight:700;font-size:13.5px;color:var(--dark);word-break:break-all}
+.ep .epdesc{margin-left:auto;font-size:12.5px;color:var(--grey);flex:none}
+.ep .body{padding:6px 18px 18px}
+
+/* code blocks */
+.code{position:relative;background:#160A28;color:#EDE7F6;border-radius:12px;padding:16px 18px;font-family:'Courier New',monospace;font-size:12.5px;line-height:1.6;overflow-x:auto;margin:12px 0;white-space:pre;border:1px solid #2A1748}
+.code .k{color:#C8A8E8}.code .s{color:#9DE29D}.code .c{color:#8a7fb0}
+.copybtn{position:absolute;top:9px;right:9px;background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:7px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+.copybtn:hover{background:var(--purple2)}
+
+/* FAQ */
+details.faq{border:1px solid var(--cardborder);border-radius:12px;margin:9px 0;background:#fff;transition:.15s;box-shadow:var(--shadow-sm)}
+details.faq[open]{border-color:var(--purple2)}
+details.faq summary{cursor:pointer;padding:14px 18px;font-weight:600;font-size:14.5px;color:var(--dark);list-style:none;display:flex;gap:12px;align-items:flex-start}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::before{content:"+";color:#fff;background:linear-gradient(135deg,var(--purple),var(--purple2));width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;line-height:1;flex:none;margin-top:1px}
+details.faq[open] summary::before{content:"\2013"}
+details.faq[open] summary{border-bottom:1px solid var(--cardborder)}
+details.faq .ans{padding:14px 18px 18px 50px;font-size:14px;color:var(--dktext)}
+details.faq .ans p{margin:0 0 10px}
+
+/* badges */
+.badge{display:inline-block;padding:3px 11px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge-green{background:var(--g-bg);color:var(--g-txt)}
+.badge-amber{background:var(--a-bg);color:var(--a-txt)}
+.badge-red{background:var(--r-bg);color:var(--r-txt)}
+.badge-p{background:var(--lav2);color:var(--purple2)}
+
+/* checklist */
+.progwrap{background:linear-gradient(135deg,var(--lav),var(--lav2));border-radius:12px;padding:18px 20px;margin-bottom:18px;display:flex;align-items:center;gap:18px}
+.progbar{flex:1;height:12px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(52,0,101,.12)}
+.progbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),#2fa61f);transition:width .35s ease;border-radius:8px}
+.progtxt{font-weight:700;color:var(--purple);font-size:14px;white-space:nowrap}
+.chk{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--cardborder);border-radius:10px;margin:7px 0;cursor:pointer;align-items:flex-start;transition:.15s}
+.chk:hover{background:var(--lav);border-color:var(--purple2)}
+.chk input{margin-top:2px;width:18px;height:18px;accent-color:var(--green);flex:none;cursor:pointer}
+.chk .t{font-size:14px}
+.chk .t b{color:var(--dark)}
+.chk .t span{color:var(--mid);font-size:13px}
+.chk.done{background:var(--g-bg);border-color:#BEE9C4}
+.chk.done .t b{text-decoration:line-through;color:var(--grey)}
+.chkgrp{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--purple2);margin:20px 0 8px;display:flex;align-items:center;gap:8px}
+.chkgrp::before{content:"";width:16px;height:3px;border-radius:2px;background:var(--purple2)}
+
+/* error lookup */
+.errbar{margin:12px 0 6px}
+.errbar input{width:100%;padding:11px 16px;border:1px solid var(--cardborder);border-radius:10px;font-family:inherit;font-size:14px;outline:none}
+.errbar input:focus{border-color:var(--purple2);box-shadow:0 0 0 4px rgba(90,31,158,.1)}
+tr.errrow code{font-weight:700}
+
+.nresult{display:none;padding:22px;text-align:center;color:var(--grey);font-style:italic;background:#fff;border:1px dashed var(--cardborder);border-radius:12px;margin-bottom:20px}
+
+/* footer */
+footer{background:linear-gradient(135deg,#160A28,#0D001A);color:#fff;padding:34px 0;margin-top:30px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px;align-items:flex-start}
+footer .fsupport p{margin:0 0 2px}
+footer .fname{color:#fff;font-weight:600}
+/* floating support widget */
+#supportfab{position:fixed;right:20px;bottom:20px;z-index:300}
+#supportBtn{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:none;border-radius:24px;padding:11px 18px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 8px 24px -6px rgba(52,0,101,.55);font-family:inherit}
+#supportBtn svg{width:17px;height:17px}
+#supportBtn:hover{filter:brightness(1.08)}
+#supportCard{position:absolute;right:0;bottom:56px;width:280px;background:#fff;border:1px solid var(--cardborder);border-radius:14px;box-shadow:0 18px 50px -12px rgba(52,0,101,.4);padding:16px}
+#supportCard[hidden]{display:none}
+.sc-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--purple2);margin-bottom:10px}
+#supportClose{background:none;border:none;font-size:20px;line-height:1;color:var(--grey);cursor:pointer;padding:0}
+.sc-row{padding:9px 0;border-top:1px solid var(--cardborder)}
+.sc-row:first-of-type{border-top:none}
+.sc-role{display:block;font-size:11px;color:var(--grey)}
+.sc-name{display:block;font-size:14px;font-weight:600;color:var(--dark);margin:1px 0 2px}
+.sc-row a{font-size:13px;color:var(--purple2);word-break:break-all}
+@media(max-width:600px){#supportCard{width:230px}#supportBtn span{}}
+footer p{margin:0;color:#B0A8BE;font-size:13px}
+footer a{color:var(--lavtext)}
+
+@media(max-width:900px){
+  nav.toc{display:none}
+  .layout{margin-top:22px}
+  .hero h1{font-size:32px}
+  .search-box{display:none}
+  .ql-wrap{margin-top:-70px}
+}
+
+
+.chkitem{display:flex;gap:12px;padding:11px 14px;border:1px solid var(--cardborder);border-radius:10px;margin:7px 0;align-items:flex-start;background:#fff}
+.chkitem .t{font-size:14px}
+.chkitem .t b{color:var(--dark)}
+.chkitem .t span{color:var(--mid);font-size:13px}
+.tick{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;display:flex;align-items:center;justify-content:center;flex:none;font-weight:700;font-size:12px;margin-top:1px}
+.tick::before{content:"\2713"}
+
+.val-lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--purple2);margin-bottom:6px}
+.val-ans ul{margin:6px 0 6px;padding-left:20px}
+.val-ans li{margin:3px 0}
+.val-ans p{margin:0 0 8px}
+.evi{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px dashed var(--cardborder);padding-top:10px}
+.evi-lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--grey)}
+.evi a{background:var(--lav2);color:var(--purple2);font-size:12px;font-weight:600;padding:4px 11px;border-radius:20px;text-decoration:none;transition:.15s}
+.evi a:hover{background:var(--purple);color:#fff}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="site">
+  <div class="wrap">
+    <img src="data:image/jpeg;base64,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" alt="Tixstock">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+      <input id="search" type="text" placeholder="Search the guide — questions, errors, endpoints…" autocomplete="off">
+    </div>
+    
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATQAAABLCAYAAAD+gns/AAAFAklEQVR4nO3c0XqkIAyGYdxn7/+W3ZO1pRaBhCSA872HnREQ8VfBaUoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGBFh3cF53meX5Udh7o+q3IAvJdbMOQB9KNCYRg9laMpC8C7uQRCLYS+Ku4Io55yessC8H6mQdAbQD8a8BBG0rIINQAmIaAJsl8NuQWSZTgC+AxDAWARZHd5KGnLJ9iAz6Q68T2CLGdxt1YqB8C7iU947zDLEWwAJMxeoSgW7hRI3vNrM0P7qf7e79W+32u0XK/jE3VcvMaK54U1oh2941Jb1miZKaX0V7thS6lR19+kA/P6/rW9tpwdWO3TeZ6nZmCM1G+xrdWq94ievtO0x/rlcG2faNqxy7n2x7rA47/WdzRln/9J6nqz6H2v1WcZxLNPntZ+WrRvtIyd+9vzZXnTQLuvUJbk37W6XSXUyrR3wt71jLbF21Pd1m3ShIlXAEX1t2eYpWQYaL2vW5SCTVMfofbNImxWCrMVee6nxTGKbMeq5afkMIcmOTj3OTHJ9vcyLB3HcbzpRG31k+dVcyQM72Mk6piMLEJpt7Ucy9IFJK92SOq3qtNtUaDlaQdWCZPRydIZ81utO+ORgf5UZq09re2lizszjsnoiai9WM9sh3WoRYVZSg6LAj1aV7EjIynn07X6497PXgNNut2ux1Gzn5o71taFw7odkazbERpopY68DtaZaW1TssJd3Qp6Qy3yqrkrr0fxVfo2Ym7UexHgzvSRUzr/VfvsvrNPO0+Q/dbz+NnafqR+zSPLKid5D4u2Ph0jSd95tsNCdJilNGkOracDRyayoR+okoFWq2OVucXdzepHi4uaV9k1UwJt5KrgfZK+ibSfI/ppl6DbpZ0WRvZJej56959oDu2pMdffpVd36eeE2Xqs+rc0fwpIie/QrgHsOfieFg5GyvhUvXdpo5PcHpPIHMN3iTie6kdOqwnJ2ufak4QT4VtvH46+exRxocPerN9vK5n2Ym1t50ZOCsJsLou763xbjickpq5ylgYsj5d2pH3pESCjK9WzQs3zdYbVlPZz9NWR2uq35/Gc8kuB3Hkj3Z4wK4tYRb4fO82K10Xe0jk85gprPJ5ieoyWP+uVK9NA673iWtW304kQqdXHXnOXI9vudCwjF8S8eb6eMiPU3P4fmuQzaR27XdUj9YaZZ6i9hdcYi77L827HSvWHPXJaNN5ywvkT3fvPK9Q02+12LDWP2K1tWu95PpUpacPodlLRF87wRQHNZKvVS7Zvpz1ZPPryKnN0QM++E2/1T/7ZrHHaaoO0LR4LQ60+NHuCsygk1/tM3tO5vQNk5qC3noPQlqcJM4vtvU9YTT96zAutsJ8R4ShdhJD0acTFa9ojZ2seLP/szHi2cVejYdb63qx+n313FsXiGEW2Y9XyUwpe5SyFUj5JXZrwJ8TqLMKs5/u1K7THQF0tzFbZz1Xa4VGPxbketsqZuwfb06MlYVYX3T+W4VmzWpjlzOZ6BoNplXZYGx3T0376lFJ54vgNIbbCANG2oTWB21OnZvsV+qyXdrxa7+PIeaO5M7Q6Ny3L+lW2R6GRobTTiQDAl8uiwArP4wA+j2sguN1WEmQACsKCwSLcCDIANUv8ELaFIAPQY0pQzFwZAvBeU8Mi6r0mAJ9hidB4+vUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAN/wCPg4CarX/tTgAAAABJRU5ErkJggg==" alt="Tixstock">
+    <h1>Partner Integration Guide</h1>
+    <p>One connection, a world of events. Everything a new partner needs to integrate with the Tixstock Partner Feed API — onboarding, endpoints, real answers, and a live go-live checklist.</p>
+    <div class="meta">
+      <span>Sandbox &amp; Production</span>
+    </div>
+  </div>
+</div>
+
+<div class="ql-wrap"><div class="wrap"><div class="ql-grid" id="qlgrid"></div></div></div>
+
+<div class="wrap">
+<div class="layout">
+
+<nav class="toc" id="toc">
+  <div class="grp">Start here</div>
+  <a href="#intro">Overview</a>
+  <a href="#concepts">Key concepts</a>
+  <a href="#journey">Onboarding journey</a>
+  <div class="grp">Build</div>
+  <a href="#quickstart">Quick start</a>
+  <a href="#api">API reference</a>
+  <a href="#webhooks">Webhooks</a>
+  <a href="#flows">Order lifecycle</a>
+  <a href="#tickettypes">Ticket types</a>
+  <a href="#maps">Seating maps</a>
+  <a href="#practices">Best practices</a>
+  <div class="grp">Go live</div>
+  <a href="#checklist">Integration checklist</a>
+  <a href="#faq">FAQ</a>
+  <a href="#troubleshooting">Troubleshooting</a>
+  <div class="grp">Reference</div>
+  <a href="#versioning">Versioning</a>
+</nav>
+
+<main>
+<div class="nresult" id="nresult">No matches. Try a different word, or <a href="#" onclick="clearSearch();return false;">clear the search</a>.</div>
+
+<!-- OVERVIEW -->
+<section id="intro" data-sec>
+  <div class="sechead">Overview</div>
+  <div class="secbody">
+    <p class="lead" data-searchable>Tixstock's Partner Feed API gives you access to a global catalogue of live event inventory — football, music, F1, tennis, the FIFA World Cup and more — through a single connection. You pull events and listings, place tickets on hold, push orders, and receive fulfilment (the tickets themselves) back through webhooks.</p>
+    <p data-searchable>This guide is built for a <b>mixed audience</b>: commercial and operational readers who want to understand how onboarding works, and developers who need the exact endpoints, payloads and error handling. Use the search box at the top to jump straight to any question, error code or endpoint.</p>
+    <div class="callout" data-searchable>
+      <span class="lbl">Before you start</span>
+      You must be an approved Tixstock partner before you can integrate. Onboarding begins with Tixstock creating your <b>sandbox</b> environment and sharing a cheat sheet. Full production access is only granted after sandbox testing, a health check, a CS alignment call, and a signed agreement. See the <a href="#journey">onboarding journey</a>.
+    </div>
+    <h3>Where you log in</h3>
+    <table data-searchable>
+      <thead><tr><th>What</th><th>What it is</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td><b>Seller Portal (sandbox demo)</b></td><td>Demo portal to create test listings and fulfil test orders yourself — this is how you generate inventory to test against in sandbox, and it shows you the seller side of the flow. You can also approve a sale from the <b>Sales</b> tab.</td><td><a href="https://sandbox-new.tixstock.com/login" target="_blank" rel="noopener"><code>https://sandbox-new.tixstock.com</code></a></td></tr>
+        <tr><td><b>Reseller Admin Area</b></td><td>Your main portal for the API integration — generate API keys, whitelist IPs, set up sub-users, configure webhooks, choose feed categories &amp; ticket types, and view request/webhook logs.</td><td><a href="https://sandbox-resellers.tixstock.com/LZzTdVgDxQ/login" target="_blank" rel="noopener"><code>https://sandbox-resellers.tixstock.com</code></a></td></tr>
+      </tbody>
+    </table>
+    <div class="callout tip" data-searchable>
+      <span class="lbl">For developers</span>
+      The <b>Partner Feed API</b> is what you build against (feed, tickets, holds, orders). Base URL: <code>https://sandbox-pf.tixstock.com/v1</code> (sandbox) then <code>https://pf.tixstock.com/v1</code> (production). All endpoints are also available as a Postman collection.
+    </div>
+  </div>
+</section>
+
+<!-- CONCEPTS -->
+<section id="concepts" data-sec>
+  <div class="sechead">Key concepts &amp; vocabulary</div>
+  <div class="secbody">
+    <p class="lead" data-searchable>A few terms come up constantly. Getting these straight upfront prevents most of the confusion new partners hit.</p>
+    <table data-searchable>
+      <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><b>Partner / Reseller</b></td><td>You. You pull Tixstock inventory and sell it on your own website/channel.</td></tr>
+        <tr><td><b>Seller / Broker</b></td><td>The supply side inside Tixstock who owns the listing and physically fulfils the ticket. In sandbox, you act as the seller (via the Seller Portal) to create test inventory.</td></tr>
+        <tr><td><b>Event</b></td><td>A fixture/show. Has a venue, performers, category, datetime and (usually) a <code>map_url</code>.</td></tr>
+        <tr><td><b>Listing</b></td><td>An individual ticket offer on an event — quantity, seat details, ticket type, split type, face value and proceed price.</td></tr>
+        <tr><td><b>Hold</b></td><td>A temporary reservation on a listing while a customer checks out, returned as a <code>hold_id</code>. Prevents double-selling. Auto-releases after 10 min.</td></tr>
+        <tr><td><b>Proceed price</b></td><td>The amount you owe Tixstock for the ticket (what the seller wants). Distinct from <b>face value</b> (the ticket's original printed value).</td></tr>
+        <tr><td><b>Sandbox vs Production</b></td><td>Sandbox is the mandatory testing environment; production is live. Same API shape — the <b>base URL, bearer token and webhook configuration</b> change between them (webhooks must be re-registered in the production portal).</td></tr>
+        <tr><td><b>TX Trade</b></td><td>Tixstock's trading platform — an alternative way to access inventory (e.g. during periods when new production onboardings are paused).</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- JOURNEY -->
+<section id="journey" data-sec>
+  <div class="sechead">The onboarding journey</div>
+  <div class="secbody">
+    <p class="lead" data-searchable>This is the path every partner follows, from first contact to going live. Each stage gates the next — you can't skip to production.</p>
+    <div class="journey">
+      <div class="step" data-searchable><h4>Sign the agreement</h4><p>The partner agreement is issued (DocuSign) and signed by both parties — the first step to kick off onboarding.</p></div>
+      <div class="step" data-searchable><h4>Become an approved partner</h4><p>Initial commercial conversation with Tixstock. Your company details and main email are captured.</p></div>
+      <div class="step" data-searchable><h4>Sandbox &amp; Reseller access created</h4><p>Tixstock sets up your Reseller Admin Area (sandbox) and a demo Seller Portal. You receive an email to set your password. A workable test event + map is configured for you.</p></div>
+      <div class="step" data-searchable><h4>Review the cheat sheet &amp; docs</h4><p>Work through the integration cheat sheet/checklist and the API documentation. This tells you which endpoints and webhooks to wire up.</p></div>
+      <div class="step" data-searchable><h4>Configure &amp; build</h4><p>In the Reseller Admin Area: generate your bearer token, whitelist your server IPs, choose feed categories &amp; ticket types, register webhooks. Then build the feed sync, hold/release cart flow, and order push.</p></div>
+      <div class="step" data-searchable><h4>Create test listings &amp; test end-to-end</h4><p>Create listings in the Seller Portal (the sandbox feed only returns listings from your own seller account), then test the full journey: feed → hold → order → fulfilment.</p></div>
+      <div class="step" data-searchable><h4>Complete the API Integration Validation document</h4><p>Fill in the validation/health-check document Tixstock shares, with screenshots and explanations of your approach for each area.</p></div>
+      <div class="step" data-searchable><h4>Tixstock health check &amp; feedback</h4><p>Tixstock tests your integration and website against the checklist and shares a collaborative feedback report. You address the items together.</p></div>
+      <div class="step" data-searchable><h4>CS alignment call</h4><p>A 30–45 min call to align on operations: time zones, team members, event-day fulfilment scenarios, ticket types going live with, benefits/restrictions, communication lines, agreed go-live date &amp; category, single-seat UX.</p></div>
+      <div class="step" data-searchable><h4>Production keys &amp; go live</h4><p>Once everything above is complete, Tixstock issues production credentials. You swap the base URL + bearer token, re-register your webhooks and re-whitelist your IPs in the production portal, run a final production test, then go live and start pulling the full catalogue.</p></div>
+    </div>
+    <div class="callout warn" data-searchable>
+      <span class="lbl">Good to know</span>
+      Production onboardings can be temporarily paused during peak operational windows (e.g. a major tournament like the World Cup). Sandbox/UAT work continues in the meantime, and TX Trade remains available for inventory access.
+    </div>
+  </div>
+</section>
+
+<!-- QUICK START -->
+<section id="quickstart" data-sec>
+  <div class="sechead">Quick start (developers)</div>
+  <div class="secbody">
+    <p class="lead" data-searchable>The minimum path to a working integration. All calls are <b>server-to-server</b> — never call the API directly from your frontend.</p>
+    <h4>1 · Authenticate</h4>
+    <p data-searchable>Every request needs a bearer token in the header, and the calling server's IP must be whitelisted in the Reseller Admin Area.</p>
+    <div class="code" data-searchable><button class="copybtn" onclick="copyCode(this)">Copy</button><span class="c"># Base URLs</span>
+Sandbox:    https://sandbox-pf.tixstock.com/v1
+Production: https://pf.tixstock.com/v1
+
+curl https://sandbox-pf.tixstock.com/v1/feed \
+  -H "Authorization: Bearer &lt;YOUR_BEARER_TOKEN&gt;"</div>
+    <h4>2 · Pull the feed</h4>
+    <p data-searchable>Fetch events with listings, paginated (max <code>per_page=50</code>). Use <code>last_updated</code> for incremental syncs.</p>
+    <div class="code" data-searchable><button class="copybtn" onclick="copyCode(this)">Copy</button>GET /v1/feed?category_name=Football&amp;per_page=50&amp;page=1&amp;target_currency=USD</div>
+    <h4>3 · Hold before checkout</h4>
+    <p data-searchable>When a customer starts checkout, hold the listing to avoid double-selling. Save the returned <code>hold_id</code>.</p>
+    <div class="code" data-searchable><button class="copybtn" onclick="copyCode(this)">Copy</button>POST /v1/tickets/hold
+{ "listing_id": "01krm5a5ndchh6dwby9wxzwjy1", "quantity": 2 }
+&rarr; meta.hold_id = "01e32ems8ask9y28kk2a6g6yqs"</div>
+    <h4>4 · Add the order after payment</h4>
+    <p data-searchable>Once payment succeeds, push the order using the <code>hold_id</code> and quantity, then release any remaining hold.</p>
+    <div class="code" data-searchable><button class="copybtn" onclick="copyCode(this)">Copy</button>POST /v1/orders/add/{hold_id}/{quantity_sold}</div>
+    <h4>5 · Receive fulfilment</h4>
+    <p data-searchable>Tixstock sends the ticket(s) to your registered webhook endpoint when the seller fulfils. Return a JSON response with the order status. See <a href="#webhooks">Webhooks</a>.</p>
+  </div>
+</section>
+
+<!-- API REFERENCE -->
+<section id="api" data-sec>
+  <div class="sechead">API reference</div>
+  <div class="secbody">
+    <p class="lead" data-searchable>All endpoints require a valid <b>bearer token</b> and a <b>whitelisted IP</b>. Base URL: <code>https://sandbox-pf.tixstock.com/v1</code> (sandbox) / <code>https://pf.tixstock.com/v1</code> (production). Click a row to expand.</p>
+
+    <h3>Authentication</h3>
+    <details class="ep" data-searchable>
+      <summary><span class="verb get">AUTH</span><span class="path">Bearer token + IP whitelist</span></summary>
+      <div class="body">
+        <p>Generate and manage bearer tokens, and whitelist your server IPs, in the Reseller Admin Area. The token is passed in the header on every request.</p>
+        <div class="code"><button class="copybtn" onclick="copyCode(this)">Copy</button>Authorization: Bearer &lt;YOUR_BEARER_TOKEN&gt;</div>
+        <p>Moving to production changes the <b>base URL</b>, the <b>bearer token</b>, and requires you to re-whitelist IPs and re-register webhooks in the production portal — the endpoints and payloads themselves are identical. Common auth errors: <code>101/401</code> invalid token, <code>102/103</code> IP not detected / not whitelisted, <code>100</code> missing token.</p>
+      </div>
+    </details>
+
+    <h3>Catalogue</h3>
+    <details class="ep" data-searchable>
+      <summary><span class="verb get">GET</span><span class="path">/feed</span><span class="epdesc">Events + listings</span></summary>
+      <div class="body">
+        <p>The primary endpoint. Returns upcoming events and their listings. Filterable and paginated.</p>
+        <h4>Key query parameters</h4>
+        <table>
+          <thead><tr><th>Param</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>event_id</code> / <code>event_name</code></td><td>Filter to one event.</td></tr>
+            <tr><td><code>category_id</code> / <code>category_name</code></td><td>e.g. <code>Football</code>. String or array.</td></tr>
+            <tr><td><code>venue_id/name</code>, <code>performer_id/name</code></td><td>Filter by venue or performer.</td></tr>
+            <tr><td><code>location</code>, <code>coordinates</code>, <code>radius</code></td><td>Geo-filter (radius in miles).</td></tr>
+            <tr><td><code>start_date</code> / <code>end_date</code></td><td>ISO-8601.</td></tr>
+            <tr><td><code>ticket_types</code></td><td>Array; only your enabled ticket types.</td></tr>
+            <tr><td><code>proceed_price_min/max</code></td><td>In GBP.</td></tr>
+            <tr><td><code>target_currency</code></td><td><code>GBP</code>, <code>USD</code>, <code>EUR</code> — currency of the <code>display_price</code>.</td></tr>
+            <tr><td><code>last_updated</code></td><td>ISO-8601 — for delta/incremental syncs.</td></tr>
+            <tr><td><code>order_by</code>, <code>sort_order</code></td><td><code>event_name</code>/<code>event_date</code>/<code>last_updated</code>; <code>asc</code>/<code>desc</code>.</td></tr>
+            <tr><td><code>per_page</code> (max 50), <code>page</code></td><td>Pagination.</td></tr>
+            <tr><td><code>include_listings</code></td><td><code>false</code> = events only, no listings (lighter).</td></tr>
+            <tr><td><code>has_listing</code></td><td><code>true</code> = only events that currently have listings.</td></tr>
+          </tbody>
+        </table>
+        <h4>Response (trimmed)</h4>
+        <div class="code"><button class="copybtn" onclick="copyCode(this)">Copy</button>{
+  "data": [{
+    "id": "01g5nvm...", "name": "Chelsea FC vs Arsenal FC",
+    "datetime": "2026-11-05T15:00:00+0000", "status": "Active",
+    "map_url": "https://.../map.svg",
+    "venue": { "name": "Stamford Bridge", "city": "London", ... },
+    "performers": [ ... ], "category": { "name": "Sport", ... },
+    "listings": [{
+      "id": "01g8y7g...", "seller_id": 177...,
+      "ticket": { "type": "Paper", "split_type": "No Preferences", ... },
+      "number_of_tickets_for_sale": { "quantity_available": 5, "quantity_on_hold": 2, ... },
+      "seat_details": { "category": "Away Fan Section", "section": "...", "row": "2", "first_seat": "2" },
+      "face_value": { "currency": "GBP", "amount": "2.00" },
+      "proceed_price": { "currency": "GBP", "amount": "2.00" },
+      "display_price": { "currency": "EUR", "amount": "2.59" },
+      "restrictions_benefits": { "options": [], "other": "" }
+    }]
+  }],
+  "meta": { "type": "partner.feed.get", "current_page": 1, "per_page": 50, ... }
+}</button></div>
+        <div class="callout warn"><span class="lbl">Note</span>The feed does <b>not</b> return event images, long descriptions or tags — it is inventory-focused. There is no event-level image field. Price sits at the listing level, not the event level.</div>
+      </div>
+    </details>
+    <details class="ep" data-searchable>
+      <summary><span class="verb get">GET</span><span class="path">/categories</span><span class="epdesc">Category list</span></summary>
+      <div class="body"><p>Returns the category feed. Use this to discover valid category names/IDs for filtering the feed (rather than guessing strings like "soccer" vs "Football"). You can also see and select available categories &amp; sub-categories under <b>Feed Settings</b> in the Reseller Admin Area.</p></div>
+    </details>
+    <details class="ep" data-searchable>
+      <summary><span class="verb get">GET</span><span class="path">/venues</span><span class="epdesc">Venue details</span></summary>
+      <div class="body"><p>Returns venue information. Note: category &amp; section detail is surfaced in the context of events/listings — a standalone "all sections for a stadium with no event" list is not returned.</p></div>
+    </details>
+    <details class="ep" data-searchable>
+      <summary><span class="verb get">GET</span><span class="path">/performers</span><span class="epdesc">Performers</span></summary>
+      <div class="body"><p>Returns performers (teams, artists). Note a football fixture returns two performers (home &amp; away).</p></div>
+    </details>
+    <details class="ep" data-searchable>
+      <summary><span class="verb get">GET</span><span class="path">/tickets/get</span><span class="epdesc">Listings for an event</span></summary>
+      <div class="body"><p>Retrieves the tickets/listings for an event, including split type and quantity available. Use this to validate a listing's live quantity and split rules before placing a hold. <b>Price and availability are real-time</b> — always re-check immediately before checkout.</p></div>
+    </details>
+
+    <h3>Cart &amp; holds</h3>
+    <details class="ep" data-searchable>
+      <summary><span class="verb post">POST</span><span class="path">/tickets/hold</span><span class="epdesc">Reserve a listing</span></summary>
+      <div class="body">
+        <p>Call this when the listing enters a customer's cart / checkout, to prevent double-selling. Save the <code>hold_id</code> — you need it to add the order or release the hold.</p>
+        <div class="code"><button class="copybtn" onclick="copyCode(this)">Copy</button>POST /v1/tickets/hold
+{ "listing_id": "01krm5a...", "quantity": 1 }
+
+&rarr; { "data": { "quantity_available": 3 },
+     "meta": { "hold_id": "01e32ems8ask9y28kk2a6g6yqs", "quantity": 1 },
+     "message": "Ticket(s) has successfully been put on hold." }</button></div>
+        <div class="callout"><span class="lbl">Rules</span><code>quantity</code> must respect the listing's split type &amp; available quantity (min 1). <b>Holds auto-release after 10 minutes.</b> Tixstock recommends you set your own cart timer to release on abandonment or timeout — and no longer than Tixstock's 10-minute auto-release.</div>
+      </div>
+    </details>
+    <details class="ep" data-searchable>
+      <summary><span class="verb post">POST</span><span class="path">/tickets/release</span><span class="epdesc">Release a hold</span></summary>
+      <div class="body"><p>Releases a held listing back to available — call it when a customer abandons checkout or the timer expires. You cannot release more than the on-hold amount (error <code>109</code>).</p></div>
+    </details>
+
+    <h3>Orders</h3>
+    <details class="ep" data-searchable>
+      <summary><span class="verb post">POST</span><span class="path">/orders/add/{hold_id}/{quantity_sold}</span><span class="epdesc">Create order</span></summary>
+      <div class="body">
+        <p>Notifies Tixstock of a purchase. Called <b>after payment succeeds</b>, using the <code>hold_id</code> from the hold step. The body carries customer + per-ticket (attendee) details.</p>
+        <div class="code"><button class="copybtn" onclick="copyCode(this)">Copy</button>POST /v1/orders/add/{hold_id}/{quantity_sold}
+{
+  "order_status": "Pending Review",   // while fraud checks run; use "Approved" if none needed or passed
+  "datetime": "2026-05-23T20:45:00+0000",
+  "customer": {                        // ONE customer object per order
+    "id": "123", "first_name": "…", "last_name": "…",
+    "email_address": "…", "contact_number": "…",
+    "billing_address": { ... }, "shipping_address": { ... }
+  },
+  "items": [                           // ONE entry PER ticket
+    { "general_admission": false, "row": "V", "seat": "100",
+      "price": 90.00,
+      "customer": { "first_name": "…", "last_name": "…", "dob": "…",
+                    "national_id": "…", "nationality": "…", ... } }
+  ]
+}</button></div>
+        <div class="callout"><span class="lbl">Order body rules</span>For a 4-ticket order: <b>one</b> <code>customer</code> object (the buyer), and the <code>items</code> array holds <b>4 objects</b> (one attendee per ticket). Attendee details matter for events that legally require them (e.g. Italian Serie A fixtures).</div>
+        <div class="callout warn"><span class="lbl">Sandbox gotcha</span>A wrong <code>datetime</code> format in the payload makes <code>/orders/add</code> return <code>200</code> with an empty <code>[]</code> body and the order never appears. Fix the datetime format and the order id comes through. Also note <code>sub_total</code> may arrive as a float and <code>grand_total</code> as a string — parse defensively.</div>
+      </div>
+    </details>
+    <details class="ep" data-searchable>
+      <summary><span class="verb post">POST</span><span class="path">/orders/update/{external_order_id}</span><span class="epdesc">Update status / details</span></summary>
+      <div class="body">
+        <p>Update an order's status, ticket type, customer, shipping address or tracking. You are responsible for keeping the order status in sync with your process.</p>
+        <p><b>Allowed <code>order_status</code> values:</b> <code>Approved</code>, <code>Commissionable</code>, <code>Rejected</code>, <code>Cancelled</code>, <code>Refunded</code>, <code>Pending Review</code>, <code>Sale on Hold</code>.</p>
+        <div class="callout warn"><span class="lbl">Irreversible</span>Once an order is <b>Commissionable</b>, it can no longer be updated (Tixstock raises the commission invoice at this point). <code>Rejected</code>, <code>Refunded/Cancelled</code> are also terminal.</div>
+      </div>
+    </details>
+    <details class="ep" data-searchable>
+      <summary><span class="verb get">GET</span><span class="path">/orders/get/{external_order_id}</span><span class="epdesc">Look up an order</span></summary>
+      <div class="body"><p>Looks up an order previously created via Add Order, using your external order id. Returns customer, items, totals, status and any ticket files/shipping label.</p></div>
+    </details>
+  </div>
+</section>
+
+<!-- WEBHOOKS -->
+<section id="webhooks" data-sec>
+  <div class="sechead">Webhooks</div>
+  <div class="secbody">
+    <p class="lead" data-searchable>Webhooks are how Tixstock pushes real-time events to you — including the tickets themselves. Register your endpoints in the Reseller Admin Area. Each webhook is versioned via a <code>Tixstock-Version</code> header and signed with <code>X-Tixstock-Signature</code>.</p>
+    <table data-searchable>
+      <thead><tr><th>Webhook</th><th>Fires when</th></tr></thead>
+      <tbody>
+        <tr><td><b>Hold Ticket</b> <code>ticket.hold</code></td><td>A listing is placed on hold — primary real-time signal to reduce your displayed quantity.</td></tr>
+        <tr><td><b>Release Ticket</b> <code>ticket.release</code></td><td>A hold is released — increase available quantity again.</td></tr>
+        <tr><td><b>Order Update</b> <code>order.update</code></td><td>An order's details/status change.</td></tr>
+        <tr><td><b>Order Fulfilment</b></td><td>The seller uploads the ticket — payload carries the ticket file/links. Sub-types below.</td></tr>
+      </tbody>
+    </table>
+    <h3>Order fulfilment payloads</h3>
+    <p data-searchable>The eTicket and Mobile payloads are identical except for the <code>meta.type</code>, so you can point both at the same endpoint.</p>
+    <table data-searchable>
+      <thead><tr><th>Type</th><th>Carries</th></tr></thead>
+      <tbody>
+        <tr><td><code>order.eticket_fulfilment</code></td><td>Base64-encoded PDF in <code>file</code>.</td></tr>
+        <tr><td><code>order.mobile_ticket_fulfilment</code></td><td>Base64 PDF / proof; same shape as eTicket.</td></tr>
+        <tr><td><code>order.mobile_link_ticket_fulfilment</code></td><td><code>mobile_links</code> array of <code>{seat, link}</code>.</td></tr>
+        <tr><td><code>order.paper_ticket_fulfilment</code></td><td><code>paper_ticket_details</code> with tracking id &amp; courier.</td></tr>
+      </tbody>
+    </table>
+    <p data-searchable>Common fields: <code>order_id</code>, <code>id</code> (listing), <code>general_admission</code>, <code>row</code>, <code>seat</code>, <code>file</code> (base64 PDF), <code>proof_file_url</code> (array), <code>additional_file</code> (e.g. an instruction letter), <code>mobile_links</code>.</p>
+    <h4>You must respond with JSON</h4>
+    <p data-searchable>Every webhook request needs a valid JSON response returning the order status, so both systems stay in sync.</p>
+    <div class="code" data-searchable><button class="copybtn" onclick="copyCode(this)">Copy</button><span class="c">// Success</span>
+{ "external_id":"3434341233", "order_status":"Delivered",
+  "message":"Listing has been fulfilled for the order.", "success":true }
+
+<span class="c">// Error</span>
+{ "external_id":"3434341233", "order_status":"Accepted",
+  "message":"Listing failed to be fulfilled for the order.", "success":false }</div>
+    <div class="callout tip" data-searchable><span class="lbl">Do you have to store the base64 PDF?</span>You decide. Typically partners save the ticket file to their DB to attach to the confirmation email and to let the customer view it on their account. For <b>external transfer</b>, the seller delivers to the customer directly and uploads proof — you don't handle the file.</div>
+  </div>
+</section>
+
+<!-- FLOWS -->
+<section id="flows" data-sec>
+  <div class="sechead">Order lifecycle &amp; statuses</div>
+  <div class="secbody">
+    <p class="lead" data-searchable>The end-to-end flow, and what each order status means. You own driving the status transitions on your side.</p>
+    <h3>End-to-end flow</h3>
+    <div class="journey">
+      <div class="step" data-searchable><h4>Customer adds to basket</h4><p>You call <code>/tickets/hold</code> and store the <code>hold_id</code>.</p></div>
+      <div class="step" data-searchable><h4>Abandonment (if any)</h4><p>If checkout isn't completed, the hold auto-releases (~10 min) — or you call <code>/tickets/release</code>. Set your own cart timer within the 10-minute window.</p></div>
+      <div class="step" data-searchable><h4>Payment completes</h4><p>You call <code>/orders/add</code> with the <code>hold_id</code>. Order is created in <b>Pending</b>.</p></div>
+      <div class="step" data-searchable><h4>Fraud check</h4><p>You run your fraud check (up to 12–24h) with the order in <b>Pending Review</b>. If you use Stripe or a processor that already does fraud checks, you can skip this and create the order directly as <b>Approved</b>.</p></div>
+      <div class="step" data-searchable><h4>Approved → Awaiting Delivery</h4><p>Once the check passes, move the order to Approved; it becomes ready for the seller to fulfil.</p></div>
+      <div class="step" data-searchable><h4>Seller fulfils</h4><p>The seller uploads the ticket any time from point of sale up to ~14 hours before the event. You receive the fulfilment webhook and deliver to your customer.</p></div>
+      <div class="step" data-searchable><h4>Commissionable</h4><p>You mark the order Commissionable — Tixstock raises the commission invoice. This status is final.</p></div>
+    </div>
+    <h3>Order statuses</h3>
+    <table data-searchable>
+      <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-amber">Pending Review</span></td><td>Awaiting the broker to Approve or Reject.</td></tr>
+        <tr><td><span class="badge badge-amber">Sale on Hold</span></td><td>Awaiting the partner to Approve or Reject from their end.</td></tr>
+        <tr><td><span class="badge badge-green">Approved</span></td><td>The order has been approved. (Internally shown to the seller as "Awaiting Delivery".)</td></tr>
+        <tr><td><span class="badge badge-p">Delivered</span></td><td>The seller has completed fulfilment.</td></tr>
+        <tr><td><span class="badge badge-green">Commissionable</span></td><td>Tixstock invoices commission. <b>Final — cannot be changed.</b></td></tr>
+        <tr><td><span class="badge badge-red">Rejected</span></td><td>Order rejected (only from Approved/Pending Review). Final.</td></tr>
+        <tr><td><span class="badge badge-red">Refunded / Cancelled</span></td><td>Outstanding invoices cancelled so the broker isn't charged. Final.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout" data-searchable><span class="lbl">On cancellations</span>There is no penalty for cancelling an order, and no time limit to approve an order — the only time limit is the 10-minute hold. (Always confirm current commercial terms with your Tixstock contact.)</div>
+  </div>
+</section>
+
+<!-- TICKET TYPES -->
+<section id="tickettypes" data-sec>
+  <div class="sechead">Ticket types &amp; delivery</div>
+  <div class="secbody">
+    <p class="lead" data-searchable>Each ticket type is delivered differently and needs different handling on your side. What matters is how each one reaches your customer, not what the file looks like.</p>
+    <table data-searchable>
+      <thead><tr><th>Ticket type</th><th>What you receive</th><th>Who delivers to the customer</th></tr></thead>
+      <tbody>
+        <tr><td><b>E-Ticket</b></td><td>Base64 PDF via the fulfilment webhook.</td><td>You — send the PDF to your customer.</td></tr>
+        <tr><td><b>Mobile Screenshot</b></td><td>Mobile QR or PDF, uploaded by the seller.</td><td>You — send to your customer.</td></tr>
+        <tr><td><b>Mobile Link</b></td><td>A transfer link (add-to-wallet URL) in <code>mobile_links</code>.</td><td>You forward the link. Exception: for EPL, Tixstock sends links directly to the customer.</td></tr>
+        <tr><td><b>External Transfer</b></td><td>Proof of transfer only (PDF/JPG/PNG) via <code>proof_file_url</code>.</td><td>The seller transfers directly to the customer via an external platform.</td></tr>
+        <tr><td><b>Paper / Season Card</b></td><td>Shipping tracking id + courier.</td><td>Courier delivery. (Many partners don't use this.)</td></tr>
+      </tbody>
+    </table>
+    <div class="callout tip" data-searchable><span class="lbl">Instant download</span>If a ticket is uploaded at listing creation, it should be available immediately after purchase with an "Instant Download" tag. Any additional seller files (e.g. an instruction letter) should also be accessible post-purchase.</div>
+    <h4>Split types</h4>
+    <p data-searchable>A listing's <code>split_type</code> controls which quantities a customer is allowed to buy together — it's the seller protecting how their tickets can be split. You must <b>enforce it in your quantity selector and reject invalid quantities before you place a hold or create an order</b>; a quantity that breaks the split rule should never reach <code>/tickets/hold</code>. The relevant fields sit on each listing under <code>number_of_tickets_for_sale</code>: <code>quantity_available</code>, <code>split_quantity</code> (the multiple used by "Sell in Multiples"), and <code>display_quantity</code>.</p>
+    <table data-searchable>
+      <thead><tr><th>Split type</th><th>Meaning</th><th>What the customer can buy</th></tr></thead>
+      <tbody>
+        <tr><td><b>None</b></td><td>Seats may or may not be together.</td><td>Any number of tickets, up to the quantity available.</td></tr>
+        <tr><td><b>Single Seats</b></td><td>Seats are not together — each seat is individual.</td><td>Any number of tickets, up to the quantity available.</td></tr>
+        <tr><td><b>Sell in Multiples</b></td><td>Tickets must be purchased in specific multiples of the listing's <code>split_quantity</code>.</td><td>If the multiple is 2: 2, 4, 6, 8, and so on.</td></tr>
+        <tr><td><b>Avoid Leaving One</b></td><td>Customers cannot leave a single unsold seat behind.</td><td>With 4 tickets: buy 1, 2, or all 4 — but <b>not 3</b> (that would leave one seat remaining).</td></tr>
+        <tr><td><b>All Together</b></td><td>All seats are together and sold as one block.</td><td>All available tickets must be purchased together — partial purchases are not allowed.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn" data-searchable><span class="lbl">Match the exact string</span>Compare against the exact <code>split_type</code> string returned by the API — these are literal strings, <b>not</b> numeric enums, so don't hard-code an index. The set is: <code>None</code>, <code>Single Seats</code>, <code>Sell in Multiples</code>, <code>Avoid Leaving One</code>, <code>All Together</code>.</div>
+    <div class="callout tip" data-searchable><span class="lbl">Common bug</span>The classic "Sell in Multiples" mistake is a dropdown that only offers a single value (e.g. just <code>2</code>) instead of every valid multiple up to availability (<code>2, 4, 6, 8…</code>). Build the option list from <code>split_quantity</code> and <code>quantity_available</code>, and re-validate the chosen quantity server-side before the hold.</div>
+  </div>
+</section>
+
+<!-- MAPS -->
+<section id="maps" data-sec>
+  <div class="sechead">Seating maps</div>
+  <div class="secbody">
+    <p class="lead" data-searchable>Interactive seating maps are driven by the SVG at <code>map_url</code> (in the feed response) combined with the <code>seat_details</code> on each listing. The goal is zone/section selection, not exact-seat selection.</p>
+    <h3>How the mapping works</h3>
+    <ul data-searchable>
+      <li>The SVG blocks are tagged with <code>data-category</code> and <code>data-section</code> attributes.</li>
+      <li>A <b>category</b> is a collection of blocks; a <b>section</b> is an individual block.</li>
+      <li>The attribute value is the listing's category/section, lower-cased with spaces replaced by hyphens. Example: a listing "Longside Lower Tier 101" maps to <code>data-category="longside-lower-tier"</code> and <code>data-section="longside-lower-tier_101"</code>.</li>
+      <li>Match listing <code>seat_details</code> to the SVG attributes to highlight only blocks that have available tickets; filter listings when a block/category is clicked.</li>
+    </ul>
+    <div class="callout" data-searchable><span class="lbl">Edge cases</span>Sometimes <code>category</code> and <code>section</code> are the same value — this is normal; display one or keep them equal. If <code>map_url</code> is empty, fall back to category/section filters (major events get maps as a priority). A map's URL stays the same if only tagging changes, but changes if the layout changes (new/moved blocks) — cache accordingly.</div>
+    <div class="callout tip" data-searchable><span class="lbl">Reference implementation</span>Tixstock can share example JS (using SVG bounding-box hit-testing and a tooltip library) for building hover tooltips and click-to-filter behaviour on the map. Ask your Tixstock contact.</div>
+  </div>
+</section>
+
+<!-- BEST PRACTICES -->
+<section id="practices" data-sec>
+  <div class="sechead">Best practices</div>
+  <div class="secbody">
+    <table data-searchable>
+      <thead><tr><th>Area</th><th>Recommendation</th></tr></thead>
+      <tbody>
+        <tr><td><b>Sync frequency</b></td><td>~15 min is fine for event/venue metadata. Price &amp; availability are real-time — refresh more often and always re-check at checkout.</td></tr>
+        <tr><td><b>Delta syncs</b></td><td>Use <code>last_updated</code> on <code>/feed</code> to pull only changed events. Combine polling with webhooks for inventory changes.</td></tr>
+        <tr><td><b>Availability source of truth</b></td><td>Always re-check price/availability via <code>/tickets/hold</code> (and get a valid <code>hold_id</code>) before taking payment.</td></tr>
+        <tr><td><b>Lighter responses</b></td><td>Reduce heavy payloads: use <code>include_listings=false</code> for list pages, and lighter response options where available. Avoid one API call per event card (don't call the feed 50&times; for 50 cards) — pull a paginated page instead.</td></tr>
+        <tr><td><b>Rate limits</b></td><td>No official rate limit today, but a <code>429</code> exists — back off for a minute if you hit it.</td></tr>
+        <tr><td><b>Server-to-server only</b></td><td>Never call the API from the browser/frontend. Whitelist your server IPs.</td></tr>
+        <tr><td><b>Currency</b></td><td>Use <code>target_currency</code> to control display price. Supported: GBP, USD, EUR. Consume in the currency you'll be invoiced/settled in (confirm with Tixstock).</td></tr>
+        <tr><td><b>Cart timer</b></td><td>Set a cart timer no longer than Tixstock's 10-minute auto-release, and release on abandonment.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- CHECKLIST -->
+<section id="checklist" data-sec>
+  <div class="sechead">Integration checklist</div>
+  <div class="secbody">
+    <p class="lead" data-searchable>Two parts: the setup &amp; sign-off steps to get connected, then the detailed validation criteria your integration is scored against during Tixstock's health check — each with the ideal behaviour and example evidence.</p>
+    <div id="checklist">
+      <div class="chkgrp">Prerequisites &amp; access</div>
+      <div class="chkitem"><span class="tick"></span><span class="t"><b>Agreement signed</b><br><span>DocuSign completed by both parties — the first step to begin onboarding.</span></span></div>
+      <div class="chkitem"><span class="tick"></span><span class="t"><b>Reseller Admin Area access</b><br><span>Password set; you can log in to the portal.</span></span></div>
+      <div class="chkitem"><span class="tick"></span><span class="t"><b>Bearer token generated</b><br><span>Created in the admin area and used in the Authorization header.</span></span></div>
+      <div class="chkitem"><span class="tick"></span><span class="t"><b>Server IPs whitelisted</b><br><span>All calling IPs added — no more 103 errors.</span></span></div>
+      <div class="chkitem"><span class="tick"></span><span class="t"><b>Feed categories &amp; ticket types selected</b><br><span>Chosen under Feed Settings and approved.</span></span></div>
+      <div class="chkitem"><span class="tick"></span><span class="t"><b>Webhooks registered</b><br><span>Hold, Release, Order Fulfilment and Order Update pointing at a publicly reachable endpoint returning 200.</span></span></div>
+      <div class="chkgrp">Build</div>
+      <div class="chkitem"><span class="tick"></span><span class="t"><b>Feed sync built</b><br><span>Paginated feed pull with <code>last_updated</code> incremental filter.</span></span></div>
+      <div class="chkitem"><span class="tick"></span><span class="t"><b>Test listings created</b><br><span>Created in the Seller Portal (the sandbox feed only returns your own seller's listings).</span></span></div>
+      <div class="chkgrp">Sign-off &amp; go-live</div>
+      <div class="chkitem"><span class="tick"></span><span class="t"><b>Validation criteria met</b><br><span>Your integration satisfies the validation criteria below.</span></span></div>
+      <div class="chkitem"><span class="tick"></span><span class="t"><b>API Integration Validation document completed</b><br><span>Filled in with the requested screenshots and explanations.</span></span></div>
+      <div class="chkitem"><span class="tick"></span><span class="t"><b>Tixstock health check passed</b><br><span>All feedback-report items addressed.</span></span></div>
+      <div class="chkitem"><span class="tick"></span><span class="t"><b>CS alignment call done</b><br><span>Ops, time zones, go-live date &amp; category agreed.</span></span></div>
+      <div class="chkitem"><span class="tick"></span><span class="t"><b>Production keys swapped &amp; tested</b><br><span>Base URL + production bearer token; final production test done.</span></span></div>
+    </div>
+    <h3>Integration validation criteria</h3>
+    <p class="lead" data-searchable>These are the exact checks Tixstock runs during the integration health check, straight from our validation board. Each item shows the <b>ideal behaviour</b> we expect on your side and, where available, <b>example evidence</b> of what "good" looks like. Aim to satisfy every one before requesting production access.</p>
+    <div class="chkgrp">Listings</div>
+    <details class="faq" data-searchable><summary>All ticket types supported</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>The platform must fully support all available ticket delivery methods throughout the listing, ordering, and fulfilment lifecycle. Each ticket type should be processed correctly according to its delivery mechanism, ensuring sellers can fulfil orders successfully and customers receive their tickets in the expected format. The supported ticket types are:</p><ul><li>E-Ticket – Delivered in PDF format.</li><li>Mobile Link – Delivered as a URL/link.</li><li>External Transfer – Tickets are transferred to the customer outside of Tixstock.</li><li>Mobile Screenshot – Delivered in PDF format.</li></ul><p>All supported ticket types must be fully functional and behave as expected across the entire order flow.</p></div></details>
+    <details class="faq" data-searchable><summary>Instant download works on uploaded tickets</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>If the seller has already approved the listing during the listing creation process, then once the ticket is purchased on the website and checkout is successfully completed, the partner should display the listing immediately without waiting for it to enter a pending status.</p><p>You can identify this scenario from the API response, where instant_download will be set to true.</p><div class="evi"><span class="evi-lbl">Example evidence</span><a href="https://ibb.co/Y4h7pbM9" target="_blank" rel="noopener">Showcased on website</a><a href="https://ibb.co/F4qrh1hp" target="_blank" rel="noopener">After checkout</a></div></div></details>
+    <details class="faq" data-searchable><summary>Quantity displays correctly</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>Please implement the functionality to ensure that the listing quantities match exactly between Tixstock and your website.</p><div class="evi"><span class="evi-lbl">Example evidence</span><a href="https://ibb.co/WWgQPH5y" target="_blank" rel="noopener">Tixstock</a><a href="https://ibb.co/Y7MyhkQ9" target="_blank" rel="noopener">Website</a></div></div></details>
+    <details class="faq" data-searchable><summary>Split types functional on partner website</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><ul><li>All Together</li><ul><li>All tickets in the listing must be purchased in a single order.</li><li>Splitting the listing is not allowed.</li><li>Example: If a listing has 4 tickets, the buyer must purchase all 4. Buying 1, 2, or 3 tickets is not allowed.</li></ul><li>Avoid Leaving One</li><ul><li>Buyers can purchase part of the listing, but the purchase must not leave exactly 1 ticket remaining.</li><li>Example: If a listing has 4 tickets, a buyer can purchase 2 or 4 tickets. Buying 3 tickets is not allowed because it would leave 1 ticket unsold.</li></ul><li>Single Seats</li><ul><li>Buyers are allowed to purchase individual tickets.</li><li>Any quantity up to the total available can be purchased.</li><li>The tickets are not seated together; each ticket may be in a different location.</li><li>Example: If a listing has 4 tickets, the buyer can purchase 1, 2, 3, or 4 tickets.</li></ul><li>Sell In Multiples</li><ul><li>Tickets can only be purchased in seller-defined multiples.</li><li>Example: If the seller sets the multiple to 2 and the listing has 6 tickets, buyers can purchase 2, 4, or 6 tickets, but not 1, 3, or 5.</li></ul><li>None</li><ul><li>No split restriction is applied to the listing.</li><li>Buyers can purchase any available quantity based on the marketplace's default behavior.</li><li>The tickets may or may not be seated together.</li><li>Example: If a listing has 4 tickets, the buyer can purchase the available quantities allowed by the marketplace, and the seats may be together or separate.</li></ul></ul></div></details>
+    <details class="faq" data-searchable><summary>Max display quantity works correctly</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>The maximum display quantity should work correctly. For example, if the total ticket quantity is 10 and the maximum display quantity is set to 5, then the partner's website should display only 5 tickets.</p><div class="evi"><span class="evi-lbl">Example evidence</span><a href="https://ibb.co/pts1JZv" target="_blank" rel="noopener">Tixstock</a><a href="https://ibb.co/NgJLfHHg" target="_blank" rel="noopener">Website</a></div></div></details>
+    <details class="faq" data-searchable><summary>Benefits &amp; restrictions visible on the listing</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>Please implement the functionality to display all Benefits and Restrictions on the listing page, ensuring that all values provided by the seller are shown correctly.</p><div class="evi"><span class="evi-lbl">Example evidence</span><a href="https://ibb.co/VYzmCkPt" target="_blank" rel="noopener">Example</a></div></div></details>
+    <details class="faq" data-searchable><summary>Ship / delivery date displays correctly</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>The ticket delivery date received through the API should be displayed accurately on the partner's website. Once the order is confirmed, the customer should be able to view the exact delivery date for their ticket. The displayed date must match the value received from the API and remain consistent throughout the order lifecycle.</p><div class="evi"><span class="evi-lbl">Example evidence</span><a href="https://ibb.co/Fk2PR5qM" target="_blank" rel="noopener">Example</a></div></div></details>
+    <details class="faq" data-searchable><summary>Force release at checkout enabled</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>When a customer starts the checkout process, the ticket should be placed on hold immediately to prevent it from being purchased by another customer. If the customer does not complete the purchase and exits or navigates away from the checkout page, the hold should be released automatically, making the ticket available for purchase again. This ensures accurate inventory management and prevents overselling while allowing abandoned tickets to be resold.</p></div></details>
+    <details class="faq" data-searchable><summary>All listing details accurate on the partner side</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>All listing details received through the API — including the event name, ticket type, split type, row number, ticket quantity, and restrictions &amp; benefits (R&amp;B) — should be transmitted accurately and completely. The information displayed should match the API response and remain consistent throughout the listing lifecycle to ensure data accuracy and prevent discrepancies.</p><div class="evi"><span class="evi-lbl">Example evidence</span><a href="https://ibb.co/5gvkjZKM" target="_blank" rel="noopener">Example</a></div></div></details>
+    <div class="chkgrp">Fulfilment</div>
+    <details class="faq" data-searchable><summary>Customer details flow through for all ticket types</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>Please implement support for and validation of all ticket types. When the ticket type changes, the corresponding customer details required for that ticket type should also update accordingly and be captured and passed correctly through the API.</p><p>Additionally, please implement the attendee details flow by ensuring:</p><ul><li>Attendee details are sent to Tixstock through the API at the point of sale.</li><li>If attendee details are updated after the initial sale, the updated information is also sent to Tixstock and processed correctly.</li><li>Any changes to the ticket type are reflected in the attendee details flow, ensuring the appropriate customer and attendee information is always transmitted based on the selected ticket type.</li></ul><div class="evi"><span class="evi-lbl">Example evidence</span><a href="https://ibb.co/DHk05MKL" target="_blank" rel="noopener">Example</a></div></div></details>
+    <details class="faq" data-searchable><summary>Proof of transfer / ticket loads to the partner website after fulfilment</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>Please implement the functionality to ensure that, once the seller fulfils an order, the ticket is uploaded and made available on the website in the correct format based on the ticket type.</p><p>For example:</p><ul><li>E-Ticket should be available in its supported format (e.g. PDF).</li><li>Mobile Link should be available as a clickable link.</li></ul><p>Ensure that each supported ticket type is handled correctly after fulfilment and is displayed to the customer in its intended format.</p><div class="evi"><span class="evi-lbl">Example evidence</span><a href="https://ibb.co/Qv2wdr4Q" target="_blank" rel="noopener">Example</a></div></div></details>
+    <details class="faq" data-searchable><summary>Orders flow through statuses correctly</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>Verify that orders progress through the correct status flow based on the payment method used:</p><ul><li>Without Stripe: Pending → Fraud Check (up to 24 hours) → Approved → Commissionable.</li><li>With Stripe: the order bypasses the fraud check → Pending → Approved → Commissionable.</li></ul><p>Confirm that each status is applied correctly and in the expected order throughout the order lifecycle. Identify any deviations and capture evidence (screenshots or logs) for each status transition.</p></div></details>
+    <details class="faq" data-searchable><summary>Benefits &amp; restrictions shown on the confirmation of sale</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>After an order is successfully placed, the benefits and restrictions associated with the purchased ticket type should be displayed accurately on the order confirmation page. The information shown should match the API response and remain accessible after checkout, ensuring customers can review all relevant ticket details before fulfilment.</p><div class="evi"><span class="evi-lbl">Example evidence</span><a href="https://ibb.co/VWwwSJLH" target="_blank" rel="noopener">Example</a></div></div></details>
+    <details class="faq" data-searchable><summary>Sale is a true representation of the listing</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>Please implement the functionality to ensure that all sales data is displayed correctly — including listing, quantity, tickets, category, section, and all other relevant details — and sent back to Tixstock as the order accurately.</p></div></details>
+    <details class="faq" data-searchable><summary>Serie A: attendee details flow for Italian events</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>For Italian events, attendee details should be collected for each individual attending the event. If a customer purchases multiple tickets, attendee information must be collected for every ticket (e.g. two tickets = details for both attendees). For Italian events it is often mandatory to collect attendee information such as name, email, date of birth, nationality, and passport number. Please ensure such flows are enabled to collect attendee details for Italian events.</p><p>Action: For Tixstock to test this, please map the event below during sandbox integration.</p><ul><li>Event Name: Juventus FC vs Como</li><li>Event Date: Friday, 11 June 2027</li><li>Event ID: 01kja2n8zk31zyv0z7zxkzf8vd</li></ul><div class="evi"><span class="evi-lbl">Example evidence</span><a href="https://ibb.co/5XSj06yH" target="_blank" rel="noopener">Example</a></div></div></details>
+    <div class="chkgrp">Mapping</div>
+    <details class="faq" data-searchable><summary>Listings show with the correct category &amp; section</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>Listings displayed on the website should accurately reflect the category and section configured in Tixstock. The information shown to customers must remain consistent with the source data in Tixstock to avoid discrepancies during purchase. Any updates made to the category or section in Tixstock should be reflected on the website, keeping listing details accurate and synchronised across both platforms.</p><div class="evi"><span class="evi-lbl">Example evidence</span><a href="https://ibb.co/nNxh3Sfc" target="_blank" rel="noopener">Example</a></div></div></details>
+    <details class="faq" data-searchable><summary>Listings highlight on the partner map</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>Listings should be properly highlighted on the map when selected, including all relevant sections. This lets customers clearly identify the seats/listings they are selecting and provides an accurate visual representation of available inventory. Highlighted areas should stay consistent with the listing details for a seamless, reliable seat-selection experience.</p><div class="evi"><span class="evi-lbl">Example evidence</span><a href="https://ibb.co/pj2YLstF" target="_blank" rel="noopener">Example 1</a><a href="https://ibb.co/8gw9z35v" target="_blank" rel="noopener">Example 2</a></div></div></details>
+    <details class="faq" data-searchable><summary>Website filter shows listings in the correct area</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>Listings should be filtered correctly based on the selected category, ensuring only relevant listings are displayed. This lets customers easily find the tickets they are looking for, improves browsing, and ensures the displayed results accurately reflect the selected filter criteria.</p><div class="evi"><span class="evi-lbl">Example evidence</span><a href="https://ibb.co/Y4TYkNcs" target="_blank" rel="noopener">Example</a></div></div></details>
+    <div class="chkgrp">Customer service</div>
+    <details class="faq" data-searchable><summary>Partner accepts instruction documents</summary><div class="ans val-ans"><div class="val-lbl">Ideal behaviour</div><p>When a seller provides additional information during the fulfilment process, it should be correctly associated with the corresponding listing. Once the order is fulfilled, this information must be displayed to the customer as part of the order details, accurately reflecting the listing and remaining consistent throughout fulfilment.</p><p>The required additional information can be obtained from the Fulfilment Webhook logs — refer to the fulfilment webhook payload for the relevant fields: <a href="https://ibb.co/N6fNbPWb" target="_blank" rel="noopener">https://ibb.co/N6fNbPWb</a></p><div class="evi"><span class="evi-lbl">Example evidence</span><a href="https://ibb.co/bg64cggX" target="_blank" rel="noopener">Example</a></div></div></details>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" data-sec>
+  <div class="sechead">Frequently asked questions</div>
+  <div class="secbody">
+    <p class="lead" data-searchable>Real questions from partner integrations, with cross-checked answers. Use search at the top to filter.</p>
+
+    <h3>Environments &amp; access</h3>
+    <details class="faq" data-searchable><summary>What's the difference between the Reseller Admin Portal and the Seller Portal?</summary><div class="ans"><p>The <b>Reseller Admin Portal</b> is your required workspace for the API integration — generate keys, whitelist IPs, set sub-users, configure webhooks, choose feed categories, and view request/webhook logs. The <b>Seller Portal</b> is a sandbox demo only: it lets you create listings and fulfil orders as a seller so you understand the end-to-end flow. They're not connected.</p></div></details>
+    <details class="faq" data-searchable><summary>Why does my sandbox feed return events but no listings?</summary><div class="ans"><p>In sandbox, the feed only returns listings created by <b>your own seller account</b>. Log in to the Seller Portal and create a few test listings first, then fetch the feed. Also make sure your chosen categories are selected and approved under Feed Settings, and that the broker is enabled on the account.</p></div></details>
+    <details class="faq" data-searchable><summary>Do I need a signed agreement for sandbox?</summary><div class="ans"><p>No — sandbox credentials don't require an agreement. A signed agreement is required for <b>production</b> access.</p></div></details>
+    <details class="faq" data-searchable><summary>Can I get production keys before finishing sandbox?</summary><div class="ans"><p>No. Sandbox testing and the health check are mandatory before production credentials are issued. Anything you need to replicate can be set up in sandbox on request. Production onboarding may also be paused during peak periods (e.g. the World Cup).</p></div></details>
+    <details class="faq" data-searchable><summary>What changes when I move to production?</summary><div class="ans"><p>Three things: the <b>base URL</b> (<code>pf.tixstock.com</code>), your <b>production bearer token</b>, and your <b>webhooks</b>. You must re-register/configure your webhook endpoints in the <b>production</b> Reseller Admin Area (and re-whitelist your server IPs) so fulfilment and hold/release callbacks reach your live system — sandbox webhook settings don't carry over. The endpoints and payload shapes themselves are unchanged, so your integration code stays the same.</p></div></details>
+
+    <h3>Feed, categories &amp; inventory</h3>
+    <details class="faq" data-searchable><summary>How do I filter the feed to one sport/category?</summary><div class="ans"><p>Use the <code>category_name</code> filter, e.g. <code>/v1/feed?category_name=Football</code>. To discover the exact valid names (so you don't guess "soccer" vs "Football"), use the categories feed endpoint, or view/select categories under Feed Settings in the admin area.</p></div></details>
+    <details class="faq" data-searchable><summary>My feed update / category change is "pending approval" — how long?</summary><div class="ans"><p>Feed setting changes are queued for approval. If it's taking too long in sandbox, ask your Tixstock contact to approve it. Make sure you've actually selected categories — if none are selected for a category like Football, no listings return.</p></div></details>
+    <details class="faq" data-searchable><summary>Why is the feed missing event images, descriptions and tags?</summary><div class="ans"><p>The Partner Feed is inventory-focused and doesn't return rich event metadata (images, long descriptions, tags). There is no event-level image field. Event imagery is handled by your own marketing/content. Price lives at the listing level.</p></div></details>
+    <details class="faq" data-searchable><summary>How should I paginate — can I call the feed once per event?</summary><div class="ans"><p>Don't call the feed once per event card (e.g. 50 calls for 50 cards). Use the paginated feed (<code>per_page</code> up to 50, with <code>page</code>) with <code>include_listings=false</code> for list pages, then fetch listings for a single event's detail page.</p></div></details>
+    <details class="faq" data-searchable><summary>How do I get stadium categories/sections before an event exists?</summary><div class="ans"><p>Category &amp; section detail is surfaced in the context of events/listings rather than as a standalone stadium list. In sandbox, ask Tixstock to seed listings across all venue categories so you can build and test your mapping. Full production catalogue detail comes once you're live.</p></div></details>
+
+    <h3>Holds, orders &amp; fulfilment</h3>
+    <details class="faq" data-searchable><summary>What's the correct hold → order → release sequence?</summary><div class="ans"><p>Hold on checkout (store <code>hold_id</code>) → take payment → call <code>/orders/add</code> → then release the listing. If the customer abandons, release (or let the 10-min auto-release fire). Don't create an order before payment is confirmed.</p></div></details>
+    <details class="faq" data-searchable><summary>For a multi-ticket order, how do I structure customer vs attendee details?</summary><div class="ans"><p>One <code>customer</code> object per order (the buyer). The <code>items</code> array holds one object per ticket, each with its own attendee <code>customer</code> details. So a 4-ticket order = 1 buyer + 4 attendee entries.</p></div></details>
+    <details class="faq" data-searchable><summary>What initial order status should I send on Add Order?</summary><div class="ans"><p>If the order is undergoing fraud checks, send <b>Pending Review</b>, then move it to <b>Approved</b> once the check passes. If no fraud check is required — e.g. you use Stripe (or a processor that already does fraud checks) — create the order directly as <b>Approved</b>. With Stripe's built-in risk tools, a separate fraud check generally isn't necessary.</p></div></details>
+    <details class="faq" data-searchable><summary>How do I actually receive the ticket after an order?</summary><div class="ans"><p>Via the order fulfilment webhook when the seller uploads. Depending on ticket type you'll get a base64 PDF, a mobile link, or proof of an external transfer. You can also look up an order (with any file) via <code>/orders/get/{external_order_id}</code>. In sandbox, no one fulfils for you — fulfil your own test orders from the Seller Portal's Sales section.</p></div></details>
+    <details class="faq" data-searchable><summary>Who marks the order fulfilled / commissionable?</summary><div class="ans"><p>You keep the status in sync from your side. After the seller fulfils and you deliver to the customer, you move the order to <b>Commissionable</b>, at which point Tixstock invoices commission and the status locks.</p></div></details>
+    <details class="faq" data-searchable><summary>Is there a penalty or time limit for cancelling an order?</summary><div class="ans"><p>No penalty for cancelling, and no time limit to approve an order. The only time limit is the 10-minute hold. (Confirm current commercial terms with your contact.)</p></div></details>
+    <details class="faq" data-searchable><summary>What's the difference between face value and proceed price?</summary><div class="ans"><p><b>Face value</b> is the ticket's original printed value. <b>Proceed price</b> is what the seller wants — i.e. what you owe Tixstock. When you hold and order, the price should match the proceed price.</p></div></details>
+
+    <h3>Currency &amp; pricing</h3>
+    <details class="faq" data-searchable><summary>Which currencies are supported?</summary><div class="ans"><p>GBP, EUR and USD. Use <code>target_currency</code> to control the <code>display_price</code>. Currencies like MUR aren't supported. If a currency filter seems stuck on GBP, set <code>target_currency</code> explicitly.</p></div></details>
+    <details class="faq" data-searchable><summary>Which currency should I consume/settle in?</summary><div class="ans"><p>Consume in the currency you'll be invoiced/settled in. For example, some partners are asked to use <code>target_currency=USD</code> on all Get Tickets calls so invoices and payments are in USD. Confirm your settlement currency with Tixstock.</p></div></details>
+
+    <h3>Maps &amp; seating</h3>
+    <details class="faq" data-searchable><summary>Will we receive the venue map through the API?</summary><div class="ans"><p>Yes. The venue map is provided as a link — you'll find it under <code>map_url</code> in the feed response.</p></div></details>
+    <details class="faq" data-searchable><summary>How do SVG map blocks map to API sections?</summary><div class="ans"><p>Blocks carry <code>data-category</code> and <code>data-section</code>. The value is the listing's category/section lower-cased with hyphens for spaces — e.g. "Longside Lower Tier 101" → <code>data-category="longside-lower-tier"</code>, <code>data-section="longside-lower-tier_101"</code>. Match these to <code>seat_details</code> to highlight and filter.</p></div></details>
+    <details class="faq" data-searchable><summary>Why do category and section sometimes have the same value?</summary><div class="ans"><p>That's normal for some listings (you'll see it in production too). Display one value or keep both the same.</p></div></details>
+    <details class="faq" data-searchable><summary>If a map layout changes, does the map_url change?</summary><div class="ans"><p>If only tagging (<code>data-category</code>/<code>data-section</code>) changes, the same URL is updated. If the layout changes (blocks moved/added), a new map with a new URL is created. Cache with that in mind.</p></div></details>
+    <details class="faq" data-searchable><summary>What if map_url is empty?</summary><div class="ans"><p>Fall back to category/section filters without a map. Major events get seating plans added as a priority.</p></div></details>
+
+    <h3>Webhooks &amp; sync</h3>
+    <details class="faq" data-searchable><summary>What's the recommended polling frequency and are there rate limits?</summary><div class="ans"><p>~15 min is acceptable for event/venue metadata; price and availability should refresh more often (real-time at checkout). Use <code>last_updated</code> for deltas and combine polling with webhooks. There's no official rate limit today, but a <code>429</code> exists — respect it.</p></div></details>
+    <details class="faq" data-searchable><summary>Can I register the same webhook endpoint URL twice?</summary><div class="ans"><p>No — you can't add the same endpoint twice for the same webhook. Use distinct endpoints if you need to route to multiple environments.</p></div></details>
+    <details class="faq" data-searchable><summary>Does Tixstock email tickets to my customer automatically?</summary><div class="ans"><p>No automatic email to the buyer from Tixstock for e-tickets/screenshots — you deliver those to your customer. External transfers are the exception: the seller delivers directly to the customer.</p></div></details>
+  </div>
+</section>
+
+<!-- TROUBLESHOOTING -->
+<section id="troubleshooting" data-sec>
+  <div class="sechead">Troubleshooting</div>
+  <div class="secbody">
+    <p class="lead" data-searchable>Start with the symptom table, then the error-code lookup.</p>
+    <h3>Common symptoms &amp; fixes</h3>
+    <table data-searchable>
+      <thead><tr><th>Symptom</th><th>Likely cause &amp; fix</th></tr></thead>
+      <tbody>
+        <tr><td><code>403</code> / "request is forbidden" on POST (hold, order)</td><td>IP not whitelisted, or token/setup issue. Whitelist your IP and confirm the bearer token; retry.</td></tr>
+        <tr><td>"Invalid Bearer Token"</td><td>Wrong/expired token, or (in production) using the sandbox token. Use the correct environment token; whitelist IP.</td></tr>
+        <tr><td><code>/orders/add</code> returns 200 but body is <code>[]</code> / order never appears</td><td>Almost always a wrong <b>datetime format</b> in the payload. Fix to ISO-8601 UTC and the order id returns.</td></tr>
+        <tr><td>Orders not visible in admin / logs empty</td><td>Check request &amp; webhook logs in the Reseller Admin Area; confirm the add-order call returned success; verify datetime format. In sandbox, you must fulfil your own orders from the Seller Portal.</td></tr>
+        <tr><td>No release webhook logged</td><td>Auto-release after 10 min may not always log like a manual release. Trigger a manual release to verify, and raise it with Tixstock if still missing.</td></tr>
+        <tr><td>Feed returns 0 / wrong events</td><td>Categories not selected/approved under Feed Settings; broker not enabled; or a listing filter is narrowing results. Select categories, get them approved, remove stray filters.</td></tr>
+        <tr><td>Currency filter only returns GBP pricing</td><td>Set <code>target_currency</code> to USD/EUR explicitly.</td></tr>
+        <tr><td>Empty <code>ticket_link</code> after confirming</td><td>The order hasn't been fulfilled yet. Fulfil it from the Seller Portal (sandbox) or wait for the seller's fulfilment webhook.</td></tr>
+        <tr><td>Map blocks won't highlight</td><td>Match <code>data-category</code>/<code>data-section</code> exactly (lower-case, hyphens) to <code>seat_details</code>. Handle same category=section values and duplicate SVG elements.</td></tr>
+        <tr><td>Can't log in / passkey prompt</td><td>Reset your password from the email link; if the portal asks for a passkey, click Login first to reveal the passkey option, or use the recovery code. Note generating a new password for one portal can desync the other.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Error &amp; status code lookup</h3>
+    <div class="errbar"><input id="errsearch" type="text" placeholder="Filter by code or keyword (e.g. 103, IP, token)…" autocomplete="off"></div>
+    <table id="errtable" data-searchable>
+      <thead><tr><th>Code</th><th>Meaning &amp; fix</th></tr></thead>
+      <tbody>
+        <tr class="errrow"><td><code>100</code></td><td>No bearer token in the header — add <code>Authorization: Bearer …</code>.</td></tr>
+        <tr class="errrow"><td><code>101 / 401</code></td><td>Invalid bearer token (or IP not whitelisted). Check token &amp; environment; whitelist IP.</td></tr>
+        <tr class="errrow"><td><code>102</code></td><td>IP address could not be detected. Ensure requests come from a known server IP.</td></tr>
+        <tr class="errrow"><td><code>103</code></td><td>Invalid IP address — whitelist the calling IP in the admin area.</td></tr>
+        <tr class="errrow"><td><code>106</code></td><td>Invalid quantity — must be a whole number, minimum 1.</td></tr>
+        <tr class="errrow"><td><code>107</code></td><td>Error reducing ticket quantity — retry.</td></tr>
+        <tr class="errrow"><td><code>108</code></td><td>On-hold quantity can't exceed the listing quantity.</td></tr>
+        <tr class="errrow"><td><code>109</code></td><td>Can't release more tickets than are on hold.</td></tr>
+        <tr class="errrow"><td><code>110</code></td><td>No authorization in the header — add it.</td></tr>
+        <tr class="errrow"><td><code>111</code></td><td>Invalid authorization.</td></tr>
+        <tr class="errrow"><td><code>403</code></td><td>Forbidden — bad/insecure request, often IP or setup related.</td></tr>
+        <tr class="errrow"><td><code>404</code></td><td>Invalid endpoint / resource not found — check the URL against the docs.</td></tr>
+        <tr class="errrow"><td><code>405</code></td><td>Method not allowed — each endpoint accepts only one HTTP verb.</td></tr>
+        <tr class="errrow"><td><code>429</code></td><td>Too many requests — subsequent requests blocked for ~1 minute. Back off.</td></tr>
+        <tr class="errrow"><td><code>500</code></td><td>Internal error — retry; if persistent, contact Tixstock.</td></tr>
+        <tr class="errrow"><td><code>503</code></td><td>API in maintenance mode — retry later.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout" data-searchable><span class="lbl">Remember</span>Basic data-validation errors return with HTTP <code>200</code> but carry an <code>errors</code> array in the body — always inspect the body, not just the status code.</div>
+  </div>
+</section>
+
+<!-- VERSIONING -->
+<section id="versioning" data-sec>
+  <div class="sechead">Versioning</div>
+  <div class="secbody">
+    <h3>API versioning</h3>
+    <p data-searchable>Tixstock uses a <b>major versioning</b> strategy and aims not to introduce breaking changes — new parameters are added as optional, so partners can stay on the current version with minimal maintenance.</p>
+    <ul data-searchable>
+      <li><b>Path versioning:</b> the version is in the URL — <code>https://pf.tixstock.com/v1/feed</code>. This guide documents <b>v1</b>.</li>
+      <li><b>Webhook versioning:</b> a <code>Tixstock-Version</code> header (default <code>v1</code>) is sent with each webhook; you can set the version per webhook in the Partner Area. Webhooks are also signed with <code>X-Tixstock-Signature</code>.</li>
+    </ul>
+    <div class="callout tip" data-searchable><span class="lbl">Related docs</span>The API docs also cover Call Throttling and Pagination under the Overview section. Always treat the official documentation as the source of truth for field-level detail.</div>
+  </div>
+</section>
+
+</main>
+</div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p class="fname">Tixstock Partner Integration Guide</p>
+    <p><a href="https://sandbox-pf-api-documentation.tixstock.com/v1/">API documentation</a> · Questions? Use the Support button.</p>
+  </div>
+</footer>
+
+<div id="supportfab">
+  <div id="supportCard" hidden>
+    <div class="sc-head"><span>Support &amp; contacts</span><button id="supportClose" aria-label="Close">&times;</button></div>
+    <div class="sc-row"><span class="sc-role">Head of Partnerships</span><span class="sc-name">Simon Taylor</span><a href="mailto:Simon@tixstock.com">Simon@tixstock.com</a></div>
+    <div class="sc-row"><span class="sc-role">Partnerships Success Manager</span><span class="sc-name">Abdullah Abdul Ghafoor</span><a href="mailto:Abdullah@tixstock.com">Abdullah@tixstock.com</a></div>
+  </div>
+  <button id="supportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v13H5.5L4 19.5z"/><path d="M4 6l8 6 8-6"/></svg>Support</button>
+</div>
+
+<script>
+
+// icon set
+const IC = {
+ intro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h9v16H6a2 2 0 0 0-2 2z"/><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2h-3"/></svg>',
+ concepts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 12 22l-9-9V4a1 1 0 0 1 1-1h9z"/><circle cx="8" cy="8" r="1.4"/></svg>',
+ journey:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v14"/><path d="M5 4h11l-2 3 2 3H5"/><circle cx="5" cy="20" r="1.6"/></svg>',
+ quickstart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13H11l-1 9 8.5-11H12z"/></svg>',
+ api:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6"/><path d="m16 6 6 6-6 6"/></svg>',
+ webhooks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+ flows:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>',
+ tickettypes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2 2 2 0 0 0 0 4 2 2 0 0 1-2 2H5a2 2 0 0 1-2-2 2 2 0 0 0 0-4z"/><path d="M13 6v12" stroke-dasharray="2 2"/></svg>',
+ maps:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3z"/><path d="M9 3v15M15 6v15"/></svg>',
+ practices:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3 6.5 7 .6-5.2 4.6 1.6 6.9L12 17l-6 3.6 1.6-6.9L2.4 9.1l7-.6z"/></svg>',
+ checklist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>',
+ faq:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7"/><path d="M12 17h.01"/></svg>',
+ troubleshooting:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
+ versioning:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="9" r="2.4"/><path d="M6 8.4v7.2M8.2 6.8A6 6 0 0 1 15.6 9"/></svg>'
+};
+// quick-links config
+const QL=[
+ ['intro','Overview','What Tixstock is and how you connect'],
+ ['journey','Onboarding','Every step from agreement to go-live'],
+ ['quickstart','Quick start','The minimum path for developers'],
+ ['api','API reference','Endpoints, parameters, examples'],
+ ['webhooks','Webhooks','Real-time callbacks and fulfilment'],
+ ['flows','Order lifecycle','Statuses and the full flow'],
+ ['tickettypes','Ticket types','Delivery methods and split types'],
+ ['maps','Seating maps','SVG maps mapped to listings'],
+ ['checklist','Checklist','Tickable go-live gates'],
+ ['faq','FAQ','Common questions, answered'],
+ ['troubleshooting','Troubleshooting','Errors and quick fixes'],
+ ['versioning','Versioning','How the API is versioned']
+];
+(function(){
+ const g=document.getElementById('qlgrid');
+ if(g) QL.forEach(([id,t,d])=>{
+   const a=document.createElement('a'); a.href='#'+id; a.className='ql-card';
+   a.innerHTML='<div class="ql-ic">'+(IC[id]||'')+'</div><h4>'+t+'</h4><p>'+d+'</p><div class="go">Open &rarr;</div>';
+   g.appendChild(a);
+ });
+ // section header icons
+ document.querySelectorAll('section[data-sec]').forEach(sec=>{
+   const h=sec.querySelector('.sechead'); if(!h)return;
+   const ic=IC[sec.id]; if(!ic)return;
+   const txt=h.textContent;
+   h.innerHTML='<span class="sec-ic">'+ic+'</span><span>'+txt+'</span>';
+ });
+ // nav icons
+ document.querySelectorAll('nav.toc a').forEach(l=>{
+   const id=l.getAttribute('href').slice(1);
+   if(IC[id]) l.insertAdjacentHTML('afterbegin',IC[id]);
+ });
+})();
+
+// scroll progress
+window.addEventListener('scroll',()=>{
+ const h=document.documentElement, sc=h.scrollTop||document.body.scrollTop;
+ const mx=(h.scrollHeight-h.clientHeight)||1;
+ document.getElementById('progress').style.width=(sc/mx*100)+'%';
+},{passive:true});
+
+// copy code
+function copyCode(btn){
+ const box=btn.parentElement, txt=box.innerText.replace(/^Copy\n?/,'');
+ navigator.clipboard.writeText(txt).then(()=>{const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1200);});
+}
+function clearSearch(){document.getElementById('search').value='';runSearch('');}
+
+// global search
+const nresult=document.getElementById('nresult');
+function runSearch(q){
+ q=q.trim().toLowerCase();
+ const secs=document.querySelectorAll('section[data-sec]'); let any=false;
+ secs.forEach(sec=>{
+  if(!q){sec.classList.remove('hide');
+    sec.querySelectorAll('[data-searchable]').forEach(el=>el.classList.remove('hide'));
+    sec.querySelectorAll('details.faq,details.ep').forEach(d=>d.open=false); return;}
+  let inSec=false;
+  sec.querySelectorAll('[data-searchable]').forEach(el=>{
+    const hit=el.innerText.toLowerCase().includes(q);
+    el.classList.toggle('hide',!hit);
+    if(hit){inSec=true;const d=el.closest('details');if(d)d.open=true;}
+  });
+  sec.classList.toggle('hide',!inSec); if(inSec)any=true;
+ });
+ const ql=document.querySelector('.ql-wrap'); if(ql)ql.style.display=q?'none':'';
+ nresult.style.display=(q&&!any)?'block':'none';
+}
+document.getElementById('search').addEventListener('input',e=>runSearch(e.target.value));
+
+// error table filter
+document.getElementById('errsearch').addEventListener('input',e=>{
+ const q=e.target.value.trim().toLowerCase();
+ document.querySelectorAll('#errtable tbody tr').forEach(tr=>{tr.style.display=tr.innerText.toLowerCase().includes(q)?'':'none';});
+});
+
+// active TOC highlight (class based)
+const links=[...document.querySelectorAll('nav.toc a')];
+const map={};links.forEach(l=>{const id=l.getAttribute('href').slice(1);if(id)map[id]=l;});
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));const l=map[e.target.id];if(l)l.classList.add('active');}});},{rootMargin:'-70px 0px -75% 0px'});
+document.querySelectorAll('section[data-sec]').forEach(s=>obs.observe(s));
+
+// floating support widget
+(function(){
+ const b=document.getElementById('supportBtn'),c=document.getElementById('supportCard'),x=document.getElementById('supportClose'),fab=document.getElementById('supportfab');
+ if(!b)return;
+ b.addEventListener('click',e=>{e.stopPropagation();c.hidden=!c.hidden;});
+ x.addEventListener('click',()=>{c.hidden=true;});
+ document.addEventListener('click',e=>{if(!c.hidden && !fab.contains(e.target))c.hidden=true;});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')c.hidden=true;});
+})();
+</script>
+</body>
+</html>
